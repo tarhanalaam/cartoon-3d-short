@@ -6,6 +6,7 @@ Decodes <n_frames> frames in a row from <start_seconds>, each at 180x320,
 labelled +0f, +1f, ... (frames after the start).
 """
 import argparse
+import os
 
 from PIL import Image, ImageDraw
 
@@ -29,6 +30,7 @@ def main():
     for k, frame in enumerate(frames):
         strip.paste(Image.fromarray(frame), (k * TILE_W, LABEL_H))
         draw.text((k * TILE_W + 3, 2), f"+{k}f", fill="black")
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     strip.save(args.out, quality=88)
 
 

@@ -32,7 +32,9 @@ if importlib.util.find_spec(bl.__name__ + ".world"):  # errors inside world.py /
         world.register_hooks()
 
 argv = sys.argv[sys.argv.index('--') + 1:]
-exp, shot, outdir = argv[0], int(argv[1]), argv[2]
+# absolute paths: bpy.data.images.load() does not resolve a plain relative path against the working directory
+# (render_stills.py / render_shots.py pass video_N/tmp/... relative to the root, and every card image failed to load)
+exp, shot, outdir = os.path.abspath(argv[0]), int(argv[1]), os.path.abspath(argv[2])
 sel = argv[3] if len(argv) > 3 else "all"
 scale = float(argv[4]) if len(argv) > 4 else 1.0
 samples = int(argv[5]) if len(argv) > 5 else 32

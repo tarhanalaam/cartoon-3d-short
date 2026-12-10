@@ -44,6 +44,7 @@ def main():
         x, y = (i % args.cols) * w, (i // args.cols) * cell_h
         sheet.paste(im, (x, y + style["strip"]))
         draw.text((x + 4, y + style["text_y"]), label(path, args.dark), fill=style["fg"])
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)  # a fresh video has no sheets folder yet
     sheet.save(args.out, quality=style["quality"])
     print(args.out, sheet.size)
 

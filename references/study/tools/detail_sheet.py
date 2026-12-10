@@ -46,6 +46,7 @@ def main():
         sheet.paste(tile, (x, LABEL_H))
         draw.text((x + 4, 4), label, fill="black")
         x += tile.width + GAP
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     sheet.save(args.out, quality=90)
 
 

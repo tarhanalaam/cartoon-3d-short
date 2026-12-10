@@ -115,6 +115,8 @@ def cards(fr):
         nodes = o.active_material.node_tree.nodes
         nodes["img"].image = _img(a["t"])
         nodes["op"].outputs[0].default_value = float(a.get("a", 1.0))
+        if k == "actor":  # the emission floor belongs to the rig (look.RIGS cardK): night and interiors need other values
+            nodes["floor"].inputs['Strength'].default_value = look.RIGS.get(fr.get("rig"), {}).get("cardK", 0.42)
         o.hide_render = False
     for k, pool in _pool.items():
         for o in pool[used[k]:]:

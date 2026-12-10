@@ -10,22 +10,24 @@ from mathutils import Vector
 
 from .geometry import C, hexcol
 from . import materials as MT
+from . import toon
 
 # One rig per set/mood. sun = direction TOWARD the sun in three.js space (y up). sky = 5 stops for elevation e[] deg.
 # aCol/aTop/aDepth/aK = depth haze (needs ~90 % at full depth or lit rock turns lavender); fog* = distance fog.
+# amb/ambK = the TOON ambient floor (toon.py: shadow = surface x amb x ambK); cardK = the character cards' emission floor.
 RIGS = {
     "day": dict(sun=(-0.55, 0.55, 0.63), sunCol="#ffe6c4", sunI=4.6, env=0.55,
                 sky=["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e=[0, 3, 8, 16, 40],
                 cloud=("#fbf8f1", "#c3cbe9"), fog="#b8d0ec", aCol="#2a4fe0", aTop=-8, aDepth=170, aK=0.9,
-                fogNear=200, fogFar=1500, fogMax=0.7),
+                fogNear=200, fogFar=1500, fogMax=0.7, amb="#9aa6e0", ambK=0.32, cardK=0.42),
     "golden": dict(sun=(-0.12, 0.16, -1.0), sunCol="#ffa060", sunI=6.0, env=0.6,
                    sky=["#ffc47c", "#f7ae78", "#e8967c", "#c4848e", "#8a6f8a"], e=[0, 4, 10, 20, 40],
                    cloud=("#ffd2a8", "#a98fc4"), fog="#efb489", aCol="#5a2a7a", aTop=-10, aDepth=170, aK=0.9,
-                   fogNear=260, fogFar=1300, fogMax=0.75),
+                   fogNear=260, fogFar=1300, fogMax=0.75, amb="#8a7ab8", ambK=0.3, cardK=0.4),
     "interior": dict(sun=(0.35, 0.82, -0.45), sunCol="#fff0d4", sunI=3.6, env=0.75,
                      sky=["#c8daf0", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e=[0, 3, 8, 16, 40],
                      cloud=("#fbf8f1", "#c3cbe9"), fog="#e8d8c0", aCol="#2a4fe0", aTop=-30, aDepth=170, aK=0.0,
-                     fogNear=40, fogFar=420, fogMax=0.35),
+                     fogNear=40, fogFar=420, fogMax=0.35, amb="#e8c9a0", ambK=0.6, cardK=0.7),
 }
 
 
@@ -240,6 +242,7 @@ def apply_rig(name, sun_override=None):
     w.nodes["fogCol"].outputs[0].default_value = hexcol(r["fog"])
     w.nodes["abyssCol"].outputs[0].default_value = hexcol(r["aCol"])
     w.nodes["envK"].outputs[0].default_value = r["env"]
+    toon.set_ambient(r.get("amb", "#9aa6e0"), r.get("ambK", 0.3))
     MT.set_haze(aTop=r["aTop"], aDepth=r["aDepth"], aK=r["aK"], aCol=r["aCol"], fogCol=r["fog"],
                 fogNear=r["fogNear"], fogFar=r["fogFar"], fogMax=r["fogMax"])
     return d
