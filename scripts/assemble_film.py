@@ -1,6 +1,6 @@
 """Join the Blender shot PNGs into one film: crossfades, white flashes, one h264 encode.
 
-usage: py scripts/assemble_film.py <export_dir> <frames_dir> <out.h264> [--patch shot:frame=from,to,t ...]
+usage: python scripts/assemble_film.py <export_dir> <frames_dir> <out.h264> [--patch shot:frame=from,to,t ...]
 
 Inputs:
   <export_dir>/shots.json   the export index: {"total", "shots": [{"id", "a", "b", "xf"}], "flash": [frames]}

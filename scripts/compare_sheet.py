@@ -1,6 +1,6 @@
 """Side-by-side review sheet: our frames on top, the reference frames below, all at the same height.
 
-usage: py scripts/compare_sheet.py out.jpg --ours a.jpg b.jpg ... --ref r1.jpg r2.jpg ... [--h 640]
+usage: python scripts/compare_sheet.py out.jpg --ours a.jpg b.jpg ... --ref r1.jpg r2.jpg ... [--h 640]
 
 Either row may be left out. Images in a row sit 8 px apart; the rows sit 16 px apart.
 """

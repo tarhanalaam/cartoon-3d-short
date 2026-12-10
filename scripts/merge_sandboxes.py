@@ -1,6 +1,6 @@
 """Merge look-match sandboxes back into the main world, each owner's files only (SKILL.md "Look-match loop").
 
-usage: py scripts/merge_sandboxes.py video_N <world> [cam,world,mat,char]
+usage: python scripts/merge_sandboxes.py video_N <world> [cam,world,mat,char]
 
 A sandbox is a copy models/<world>_<owner>/ of models/<world>/ in which one owner changes only its own files:
   cam    shots*.ts

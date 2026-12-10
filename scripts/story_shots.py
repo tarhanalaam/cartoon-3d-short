@@ -1,6 +1,6 @@
 """Read the shot plan out of a world's .ts source and write the shots.json that qa_report.py uses.
 
-usage: py scripts/story_shots.py models/<world>/exportable.ts video_N/tmp/shots.json
+usage: python scripts/story_shots.py models/<world>/exportable.ts video_N/tmp/shots.json
   (any .ts file that defines SHOTS and XFADE: exportable.ts in a world, story.ts in templates/threejs)
 
 What it looks for in the .ts source (plain text patterns, no TypeScript needed):

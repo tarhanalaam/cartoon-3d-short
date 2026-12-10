@@ -1,6 +1,6 @@
 """Export some shots and render Blender stills of chosen frames: look checks and quick drafts.
 
-usage: py scripts/render_stills.py video_N <world> 5:240,262,280 6:290,305 ... [--scale 0.35] [--samples 12]
+usage: python scripts/render_stills.py video_N <world> 5:240,262,280 6:290,305 ... [--scale 0.35] [--samples 12]
                                    [--out video_N/tmp/stills] [--no-export]
 
 1. Re-exports the listed shots once: node models/<world>/export/export_server.mjs
@@ -15,7 +15,7 @@ import os
 import re
 import subprocess
 
-from common import BLENDER, ROOT, node_env, node_exe
+from common import BLENDER, GPU_BACKEND, ROOT, node_env, node_exe
 
 SHOW = re.compile(r"FRAME|RETRY|STILL|rror|Traceback|WARNING|FAILED|line \d+|skipped|SHOT_DONE")
 HIDE = re.compile(r"Glare|exporting on port")
@@ -67,7 +67,7 @@ def main():
 
     failed = []
     for shot, frames in specs:
-        code = filtered(subprocess.Popen([BLENDER, "-b", "--gpu-backend", "opengl", f"{tmp}/world.blend",
+        code = filtered(subprocess.Popen([BLENDER, "-b", "--gpu-backend", GPU_BACKEND, f"{tmp}/world.blend",
                                    "-P", f"{world}/bl/render_shot.py", "--",
                                    export, str(shot), out, frames, args.scale, args.samples], **popen))
         if code != 0:

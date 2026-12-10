@@ -1,6 +1,6 @@
 """Contact sheet: a grid of stills, each labelled, for look checks.
 
-usage: py scripts/contact_sheet.py out.jpg <cols> img1 img2 ... [--width 270] [--dark]
+usage: python scripts/contact_sheet.py out.jpg <cols> img1 img2 ... [--width 270] [--dark]
 
 Each still is scaled to --width pixels wide and gets a label strip above it.
   default  white sheet, black label = the file name without extension (e.g. "x_240");

@@ -28,7 +28,7 @@
 # Tools
 - **Node** 20.11+; package versions are pinned in `package.json`.
 - **Python 3** with numpy, scipy, Pillow and faster-whisper, plus ffmpeg on the PATH. PyAV rejects faster-whisper's decoder, so the scripts decode with ffmpeg.
-- **Blender 5.3:** the scripts find it through `BLENDER` in `scripts/common.py` (env var `BLENDER` overrides it). Setup and the dedicated-GPU rule: SKILL.md "Engine gotchas".
+- **Blender 5.3:** the scripts find it on PATH or at the OS's default install (`scripts/common.py`); the env var `BLENDER` overrides it. Setup and the dedicated-GPU rule: SKILL.md "Engine gotchas".
 - **Speeds:** Blender EEVEE 2K ≈ 2.6-5 s/frame (a 45-60 s short ≈ 1-2.5 h). three.js stills at 0.5 ≈ 4-9 s/frame. Captions ≈ 5 min. A still fix round takes minutes.
 
 # History: OLD videos (folders deleted; their learnings live in the skill)

@@ -1,6 +1,6 @@
 """Put chosen 2 fps frames side by side at near-full size, to compare details between moments.
 
-Usage:  py detail_sheet.py <study_dir> <out.jpg> <idx> [<idx> ...]
+Usage:  python detail_sheet.py <study_dir> <out.jpg> <idx> [<idx> ...]
 
 <study_dir> is a folder made by frame_sheets.py (it reads <study_dir>/f/f_NNN.jpg).
 <idx> is a 2 fps frame index (idx / 2 = seconds). Add a crop box to zoom in:

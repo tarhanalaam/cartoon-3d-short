@@ -1,6 +1,6 @@
 """A strip of consecutive frames, to study a short action frame by frame (a blink, a strike, a whip pan).
 
-Usage:  py frame_strip.py <video> <out.jpg> <start_seconds> <n_frames>
+Usage:  python frame_strip.py <video> <out.jpg> <start_seconds> <n_frames>
 
 Decodes <n_frames> frames in a row from <start_seconds>, each at 180x320,
 labelled +0f, +1f, ... (frames after the start).

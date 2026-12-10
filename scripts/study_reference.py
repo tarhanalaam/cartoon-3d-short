@@ -1,6 +1,6 @@
 """Study a reference short: word-timed transcript, camera motion, dissolves and labelled frame sheets.
 
-usage: py scripts/study_reference.py <ref.mp4> <out_dir> [--step 5] [--no-words]
+usage: python scripts/study_reference.py <ref.mp4> <out_dir> [--step 5] [--no-words]
 
 Writes into out_dir:
   transcript.json    [{"word", "start", "end"}] (faster-whisper medium.en, pieces of <= 10 s cut at quiet frames)

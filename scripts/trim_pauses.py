@@ -1,6 +1,6 @@
 """Shorten the long pauses in a voice take (the story style has no transitional pauses).
 
-usage: py scripts/trim_pauses.py in.wav out.wav [--keep T1,T2,...] [--max 0.35] [--to 0.28] [--db -40]
+usage: python scripts/trim_pauses.py in.wav out.wav [--keep T1,T2,...] [--max 0.35] [--to 0.28] [--db -40]
 
 - A pause is a run of 10 ms windows quieter than --db. Every pause of --max seconds or more is
   shortened to --to seconds by cutting out its middle, joined with a 15 ms crossfade (inside silence,

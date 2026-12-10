@@ -1,6 +1,6 @@
 """Word timings for a voice-over: faster-whisper, aligned to the script text.
 
-usage: py scripts/word_times.py video_N/voice/voice.wav video_N/script.md video_N/voice/words.json [--model medium.en]
+usage: python scripts/word_times.py video_N/voice/voice.wav video_N/script.md video_N/voice/words.json [--model medium.en]
 
 1. The spoken text is the first ``` block of script.md; audio tags like [sighs] are dropped.
 2. The take is transcribed in pieces of 10 s or less, cut at pauses: a single whole-file pass can skip

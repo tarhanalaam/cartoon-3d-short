@@ -1,6 +1,6 @@
 """Contact sheets of a whole video at 2 frames per second.
 
-Usage:  py frame_sheets.py <video> <out_dir>
+Usage:  python frame_sheets.py <video> <out_dir>
 
 Writes:
   <out_dir>/f/f_000.jpg, f_001.jpg ...   every 2 fps frame at 720x1280 (frame k is at k / 2 seconds);

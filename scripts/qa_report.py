@@ -1,6 +1,6 @@
 """Frame-by-frame QA of a finished vertical short (every frame at 30 fps).
 
-usage: py scripts/qa_report.py <video.mp4> <out_dir> [shots.json]
+usage: python scripts/qa_report.py <video.mp4> <out_dir> [shots.json]
 
 Reports (printed and written to out_dir/report.md):
   SPECS      size, frame rate, frame count, duration, audio streams

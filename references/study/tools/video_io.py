@@ -2,7 +2,7 @@
 
 Every tool in this folder imports from here, so the ffmpeg calls live in one place.
 Python puts the running script's folder on sys.path, so `from video_io import ...` works
-when a tool is run as `py tools/<tool>.py ...` from anywhere.
+when a tool is run as `python tools/<tool>.py ...` from anywhere.
 """
 import subprocess
 

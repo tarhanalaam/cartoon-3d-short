@@ -1,6 +1,6 @@
 """Find scene changes, including dissolves and whip pans that a plain cut detector misses, and motion-blurred frames.
 
-Usage:  py scene_changes.py <video>
+Usage:  python scene_changes.py <video>
 
 How it works (on frames shrunk to 72x128):
   - Each frame's colours are counted in a 64-bin histogram (4 levels per channel).

@@ -1,18 +1,36 @@
 """Shared helpers for the scripts in this folder: project paths, ffmpeg decoding, quiet-frame detection, Whisper.
 
 Python puts the running script's folder on sys.path, so `from common import ...` works when a script is run
-as `py scripts/<script>.py ...` from anywhere.
+as `python scripts/<script>.py ...` from anywhere.
 """
 import os
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent  # the project root (scripts/ lives directly under it)
-# default install folders on Windows; the env vars BLENDER and NODE_DIR override them
-BLENDER = os.environ.get("BLENDER", r"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe")
-NODE_DIR = os.environ.get("NODE_DIR", r"C:/Program Files/nodejs")
+
+
+def _find_blender():
+    """env BLENDER, else `blender` on PATH, else the default install location of this OS."""
+    if os.environ.get("BLENDER"):
+        return os.environ["BLENDER"]
+    on_path = shutil.which("blender")
+    if on_path:
+        return on_path
+    default = {"win32": r"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe",
+               "darwin": "/Applications/Blender.app/Contents/MacOS/Blender"}.get(sys.platform, "blender")
+    return default
+
+
+BLENDER = _find_blender()
+# Blender's GPU backend: OpenGL (Vulkan lost the device on Windows, SKILL.md "Engine gotchas"); macOS only has Metal
+GPU_BACKEND = "metal" if sys.platform == "darwin" else "opengl"
+# Node: env NODE_DIR (a folder holding node), else `node` on PATH, else the Windows default install
+NODE_DIR = os.environ.get("NODE_DIR", r"C:/Program Files/nodejs" if sys.platform == "win32" else "")
 FPS = 30  # every short is 30 fps
 SR = 16000  # Whisper's sample rate
 
@@ -75,13 +93,17 @@ def transcribe_pieces(audio, cuts, model_name="medium.en", vad_filter=None):
 # ---------------------------------------------------------------- tools
 
 def node_exe():
-    """The node executable: the machine's install when present, else whatever is on PATH."""
-    exe = os.path.join(NODE_DIR, "node.exe")
-    return exe if os.path.exists(exe) else "node"
+    """The node executable: NODE_DIR's node when present, else whatever is on PATH."""
+    if NODE_DIR:
+        exe = os.path.join(NODE_DIR, "node.exe" if sys.platform == "win32" else "node")
+        if os.path.exists(exe):
+            return exe
+    return shutil.which("node") or "node"
 
 
 def node_env():
-    """Environment for running node: puts the machine's Node install first on PATH."""
+    """Environment for running node: puts NODE_DIR (when set and present) first on PATH."""
     env = dict(os.environ)
-    env["PATH"] = NODE_DIR + os.pathsep + env.get("PATH", "")
+    if NODE_DIR and os.path.isdir(NODE_DIR):
+        env["PATH"] = NODE_DIR + os.pathsep + env.get("PATH", "")
     return env

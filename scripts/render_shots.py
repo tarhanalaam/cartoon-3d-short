@@ -1,9 +1,9 @@
 """Render every exported shot with Blender, in film order, one Blender at a time; resumes and self-heals.
 
-usage: py scripts/render_shots.py video_N <world> [--out DIR] [--scale 1.0] [--samples 32] [--shots 3,4] [--max-min 9]
+usage: python scripts/render_shots.py video_N <world> [--out DIR] [--scale 1.0] [--samples 32] [--shots 3,4] [--max-min 9]
 
 Runs models/<world>/bl/render_shot.py on video_N/tmp/world.blend for each shot of video_N/tmp/export
-(OpenGL backend), writing DIR/<shot>/<f:05d>.png (default DIR = video_N/tmp/frames).
+(OpenGL backend; Metal on macOS), writing DIR/<shot>/<f:05d>.png (default DIR = video_N/tmp/frames).
   - Existing PNGs are skipped, so a killed or crashed run just resumes.
   - A Blender that crashes mid-shot is relaunched until every frame exists (up to 40 launches a shot).
   - Frames that render_shot.py reports as "STILL <BLANK|STALE> after 3 renders" are deleted and redone
@@ -20,7 +20,7 @@ import subprocess
 import sys
 import time
 
-from common import BLENDER, ROOT
+from common import BLENDER, GPU_BACKEND, ROOT
 
 MAX_LAUNCHES = 40  # per shot
 MAX_REDOS = 12  # deleted STILL frames per shot
@@ -94,7 +94,7 @@ def main():
             t0, launches, redos = time.time(), 0, 0
             while len(have()) < len(want) and launches < MAX_LAUNCHES:
                 launches += 1
-                log = run_blender([BLENDER, "-b", "--gpu-backend", "opengl", blend, "-P", script, "--",
+                log = run_blender([BLENDER, "-b", "--gpu-backend", GPU_BACKEND, blend, "-P", script, "--",
                                    export, str(sid), out, "all", args.scale, args.samples],
                                   f"{out}.log.{sid}.txt")
                 for m in STILL_RE.finditer(log):  # blank/stale after 3 tries: delete so the relaunch redoes it

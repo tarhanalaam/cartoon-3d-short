@@ -1,6 +1,6 @@
 """Word-timed transcript of a video's narration, to study script pacing.
 
-Usage:  py transcribe.py <video> <out.txt>
+Usage:  python transcribe.py <video> <out.txt>
 
 Runs faster-whisper ("small.en", on the CPU) on the audio, which ffmpeg decodes (PyAV can't be used
 for decoding on this machine). Writes one line per segment, "[start-end] text", plus a summary line

@@ -1,7 +1,7 @@
 """Final mix: voice (gain only) + score (ducked under speech, levelled per section against the voice) + SFX stem.
 
-usage: py video_N/audio/mix.py
-       picture-only test mix: NO_VOICE=1 py video_N/audio/mix.py   (PowerShell: $env:NO_VOICE=1; py video_N/audio/mix.py)
+usage: python video_N/audio/mix.py
+       picture-only test mix: NO_VOICE=1 python video_N/audio/mix.py   (PowerShell: $env:NO_VOICE=1; python video_N/audio/mix.py)
 needs: video_N/tmp/export/shots.json (the export) and, unless NO_VOICE, voice/voice.wav + voice/words.json
 
 - Voice:  video_N/voice/voice.wav (48 kHz), gain only: no EQ, compression or pitch.

@@ -1,7 +1,7 @@
 """Pacing and picture statistics of one video: hard cuts, shot lengths, still spans, and per-5-second
 motion, brightness, contrast and saturation.
 
-Usage:  py video_metrics.py <video>
+Usage:  python video_metrics.py <video>
 
 How it works (on frames shrunk to 72x128, luma 0..255):
   - motion  = mean absolute luma change from the previous frame;

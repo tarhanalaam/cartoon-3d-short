@@ -1,6 +1,6 @@
 """Find the bad frames a viewer would notice, in a frames folder or a finished video.
 
-usage: py scripts/scan_frames.py <video.mp4 | frames_dir> [--allow 120,121] [--expect N]
+usage: python scripts/scan_frames.py <video.mp4 | frames_dir> [--allow 120,121] [--expect N]
 
 Checks every frame on a 36x64 grey copy:
   BLANK   luma std-dev < 6: a black, white or flat frame;
