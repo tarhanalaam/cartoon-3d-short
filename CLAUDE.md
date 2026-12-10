@@ -31,9 +31,6 @@
 - **Blender 5.3:** the scripts find it on PATH or at the OS's default install (`scripts/common.py`); the env var `BLENDER` overrides it. Setup and the dedicated-GPU rule: SKILL.md "Engine gotchas".
 - **Speeds:** Blender EEVEE 2K ≈ 2.6-5 s/frame (a 45-60 s short ≈ 1-2.5 h). three.js stills at 0.5 ≈ 4-9 s/frame. Captions ≈ 5 min. A still fix round takes minutes.
 
-# Videos (project notes: topic, date, results)
-- **video_1:** the Walkie-Talkie (20 Fenchurch Street) melting a parked car, 2026-12-10, 55 s, set "street" in `models/walkie/`. The first video made from a fresh clone: that run added the toon kit to the templates and fixed the relative export path and the sheet tools.
-
 # History: OLD videos (folders deleted; their learnings live in the skill)
 - **old video_1:** bridge test, picture only.
 - **old video_2:** Leaning Tower of Pisa, uploaded 2026-11-23. 87 s, 114 % average view percentage. YouTube Studio: keep the paradox hook, the style and the punchy narration; go 45-60 s, loop seamlessly, add visual callouts, trim pauses.
