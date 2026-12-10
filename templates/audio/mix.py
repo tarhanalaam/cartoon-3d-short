@@ -16,6 +16,7 @@ sound sources + words.json + the export index, so any timing change re-renders a
 Older stems of the same name are deleted when a new one is written.
 In NO_VOICE mode the music is levelled against a nominal VOICE_NOMINAL voice.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -23,6 +24,11 @@ import subprocess
 import time
 
 import numpy as np
+
+if __name__ == "__main__":  # no options, only -h: checked before the setup below loads the export, so asking
+    # for help never runs (and overwrites) the mix
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+
 from scipy import ndimage, signal
 
 import timeline as T

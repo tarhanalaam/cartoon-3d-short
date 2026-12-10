@@ -56,7 +56,9 @@ const Inner: React.FC<{ id: number }> = ({ id }) => {
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }), // OFF by default: the reference has no grain and it bloats the file
   }), [camera, scene]);
-  useEffect(() => () => fx.ink.dispose(), [fx]);
+  // a crossfade mounts a second canvas and unmounts it after the fade: free its GPU resources each time
+  useEffect(() => () => { for (const p of Object.values(fx)) p.dispose(); }, [fx]);
+  useEffect(() => () => world.dispose(), [world]);
   const post = useMemo(() => (
     // EffectComposer (postprocessing 3.0.4) rejects null children: pass a filtered, keyed array
     <EffectComposer multisampling={4}>
@@ -75,7 +77,7 @@ const Inner: React.FC<{ id: number }> = ({ id }) => {
   target.copy(world.update(id, f, cam, scene));
   noInkFallback(world.root);
   // thin-lens focus: distance along the view axis to the shot's focus point (default: the camera's look target)
-  const d = dofAt(f);
+  const d = dofAt(f, id);
   cam.getWorldDirection(fwd);
   if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));

@@ -47,11 +47,13 @@ def main():
                     help="stop after this many minutes (0 = no limit)")
     args = ap.parse_args()
 
+    user_out = os.path.abspath(args.out) if args.out else None  # before chdir: relative to where you ran it
     os.chdir(ROOT)
     tmp = f"{args.video}/tmp"
     export, blend = f"{tmp}/export", f"{tmp}/world.blend"
     script = f"models/{args.world}/bl/render_shot.py"
-    out = args.out or f"{tmp}/frames"
+    out = (user_out or f"{tmp}/frames").replace("\\", "/")
+    os.makedirs(out, exist_ok=True)  # the per-shot logs are opened next to it before Blender creates it
     index = json.load(open(f"{export}/shots.json"))["shots"]
     ids = [int(x) for x in args.shots.split(",") if x] or [s["id"] for s in index]
     missing = [i for i in ids if not os.path.exists(f"{export}/shots/{i}.json")]

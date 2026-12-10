@@ -8,8 +8,6 @@ with the word count, duration and words per second. The text is also printed.
 """
 import argparse
 
-from faster_whisper import WhisperModel
-
 from video_io import read_audio
 
 RATE = 16000  # Whisper works on 16 kHz mono
@@ -22,6 +20,10 @@ def main():
     args = ap.parse_args()
 
     audio = read_audio(args.video, RATE)
+    if len(audio) == 0:
+        ap.error(f"no audio track in {args.video}")
+    from faster_whisper import WhisperModel  # imported here so -h is instant and works without it
+
     model = WhisperModel("small.en", device="cpu", compute_type="int8")
     # word_timestamps: per-word times for the words/s figure; no VAD or text carry-over, so every word is kept
     segments, _ = model.transcribe(audio, word_timestamps=True, vad_filter=False, condition_on_previous_text=False)

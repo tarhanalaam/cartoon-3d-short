@@ -26,7 +26,9 @@ fs.mkdirSync(path.join(out, "shots"), { recursive: true });
 fs.mkdirSync(path.join(out, "cards"), { recursive: true });
 
 const shim = path.join(out, "remotion-shim.js");
-fs.writeFileSync(shim, "export const staticFile = (p) => '/assets/' + p;\n");
+// everything from the real "remotion" (interpolate, Easing, random, ...), with staticFile pointed at this server
+const remotionEsm = path.join(ROOT, "node_modules/remotion/dist/esm/index.mjs").replace(/\\/g, "/");
+fs.writeFileSync(shim, `export * from "${remotionEsm}";\nexport const staticFile = (p) => '/assets/' + p;\n`);
 await build({
   entryPoints: [path.join(HERE, "export_page.ts")], bundle: true, format: "esm", outfile: path.join(out, "bundle.js"),
   alias: { remotion: shim, "@world": entry }, nodePaths: [path.join(ROOT, "node_modules")], logLevel: "warning", target: "es2022",
@@ -65,6 +67,8 @@ const srv = http.createServer(async (req, res) => {
   res.setHeader("content-type", mime[path.extname(file)] ?? "application/octet-stream");
   fs.createReadStream(file).pipe(res);
 });
+// the Chrome profile is scratch: remove it however the export ends (Windows may still lock a file: best effort)
+process.on("exit", () => { try { fs.rmSync(path.join(out, "chrome-profile"), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} });
 srv.listen(0, () => {
   const port = srv.address().port;
   const exe = path.join(ROOT, "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64/chrome-headless-shell.exe");
@@ -73,6 +77,9 @@ srv.listen(0, () => {
     "--remote-debugging-port=0", `http://127.0.0.1:${port}/${shots ? "?shots=" + shots : ""}`], { stdio: "ignore" });
   chrome.on("exit", (code) => { console.error(`chrome exited (code ${code}) before the export finished`); process.exit(1); });
   chrome.on("error", (e) => { console.error("chrome failed to start:", e.message); process.exit(1); });
-  setTimeout(() => { console.error(`export timed out after ${TIMEOUT_MIN} min (EXPORT_TIMEOUT_MIN)`); chrome?.kill(); process.exit(1); }, TIMEOUT_MIN * 60000).unref();
+  setTimeout(() => {
+    console.error(`export timed out after ${TIMEOUT_MIN} min (EXPORT_TIMEOUT_MIN)`);
+    chrome?.removeAllListeners("exit"); chrome?.kill(); process.exit(1); // without the "chrome exited" message
+  }, TIMEOUT_MIN * 60000).unref();
   console.log("exporting on port", port);
 });

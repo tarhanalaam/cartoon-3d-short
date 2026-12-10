@@ -4,7 +4,7 @@
 // (0.55 -> overshoot -> 1) with a small rise. A word stays up until the next one starts, or is cleared ~0.4 s after it
 // ends when a pause follows. Rendered as its own transparent composition and composited over the finished picture.
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, cancelRender, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
 export type Word = { word: string; start: number; end: number };
 export type CaptionStyle = { y?: number; size?: number; stroke?: number; lead?: number; hold?: number };
@@ -14,6 +14,7 @@ const loadFont = () => {
   if (!fontP) {
     const face = new FontFace("CaptionFont", `url(${staticFile("fonts/Nunito.ttf")})`, { weight: "200 1000" });
     fontP = face.load().then((f) => { (document.fonts as unknown as { add: (x: FontFace) => void }).add(f); });
+    fontP.catch(() => { fontP = null; }); // don't cache a failure: the next call retries
   }
   return fontP;
 };
@@ -24,7 +25,8 @@ export const captionText = (w: string) =>
 
 export const Captions: React.FC<{ words: Word[] } & CaptionStyle> = ({ words, y = 0.76, size = 82, stroke = 15, lead = 0.03, hold = 0.4 }) => {
   const [handle] = useState(() => delayRender("caption font"));
-  useEffect(() => { loadFont().then(() => continueRender(handle)); }, [handle]);
+  // a missing font fails the render at once with the reason (captions in a fallback font must never ship)
+  useEffect(() => { loadFont().then(() => continueRender(handle), (e) => cancelRender(new Error(`caption font failed to load: ${e}`))); }, [handle]);
   const f = useCurrentFrame();
   const { fps, height } = useVideoConfig();
   const t = f / fps;

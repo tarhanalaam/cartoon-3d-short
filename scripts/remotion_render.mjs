@@ -42,6 +42,14 @@ const composition = await selectComposition({ serveUrl, id: comp, chromiumOption
 /** [first, last] frame pairs: the user's cuts, then any part longer than MAX split into equal chunks. */
 function chunks() {
   const cuts = cutsArg.split(",").filter(Boolean).map(Number);
+  // a cut that is not an integer, out of range or out of order would give empty or overlapping chunks
+  const total = composition.durationInFrames;
+  cuts.forEach((c, i) => {
+    if (!Number.isInteger(c) || c <= 0 || c >= total || (i > 0 && c <= cuts[i - 1])) {
+      console.error(`bad cuts "${cutsArg}": need increasing whole frames between 1 and ${total - 1}`);
+      process.exit(1);
+    }
+  });
   const starts = [0, ...cuts];
   const ends = [...cuts.map((c) => c - 1), composition.durationInFrames - 1];
   const out = [];

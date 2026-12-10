@@ -26,6 +26,8 @@ const makeEntry = (w: number, h: number): Entry => {
   return { cv, tex, w, h };
 };
 /** one canvas per distinct drawing key; canvases no longer wanted are reused for new keys of the same size */
+const release = (e: Entry) => { e.tex.dispose(); e.cv.width = e.cv.height = 0; };
+
 export class Pool {
   private live = new Map<string, Entry>();
   private free: Entry[] = [];
@@ -55,6 +57,14 @@ export class Pool {
       for (const r of rs) r.tex = e.tex;
     }
     this.reqs = [];
+    // keep a few spare canvases for reuse; release the rest (each distinct size would otherwise stay forever)
+    while (this.free.length > Pool.SPARE) release(this.free.shift()!);
+  }
+  static SPARE = 24;
+  /** free every canvas and texture (the world is going away) */
+  dispose() {
+    for (const e of [...this.live.values(), ...this.free]) release(e);
+    this.live.clear(); this.free = []; this.reqs = [];
   }
 }
 

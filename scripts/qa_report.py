@@ -33,7 +33,8 @@ REC709 = np.array([0.2126, 0.7152, 0.0722], np.float32)
 
 
 def run(*cmd):
-    return subprocess.run(cmd, capture_output=True, text=True)
+    # ffmpeg prints paths as UTF-8; Windows' default cp1252 decoding would crash on names like ş or ğ
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def load_plan(path):
@@ -105,6 +106,8 @@ def frame_faults(frames, stats, planned):
             if start is not None and i - start >= 12:
                 frozen.append((start, i))
             start = None
+    if start is not None and len(diff) - start >= 12:  # a freeze that runs to the last frame
+        frozen.append((start, len(diff)))
     held = diff < 0.3
     return [
         f"FRAMES {n}; black {black[:20]}; unplanned white {white[:20]}; frozen spans >=12f {frozen[:20]}",

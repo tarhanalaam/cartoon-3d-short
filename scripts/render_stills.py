@@ -49,7 +49,7 @@ def main():
     specs = [parse_spec(s) for arg in args.specs for s in arg.split()]  # also accepts one quoted "5:1 6:2" arg
     tmp = f"{args.video}/tmp"
     export = f"{tmp}/export"
-    out = args.out or f"{tmp}/stills"
+    out = os.path.abspath(args.out) if args.out else f"{tmp}/stills"  # Blender runs from the root (cwd=ROOT)
     world = f"models/{args.world}"
     popen = dict(cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                  encoding="utf-8", errors="replace")

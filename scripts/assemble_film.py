@@ -98,6 +98,16 @@ def main():
             return png(shot, a) * (1 - t) + png(shot, b) * t
         return png(shot, f)
 
+    # every PNG the film needs, checked up front: a gap found mid-encode would leave a truncated .h264
+    need = set()
+    for f in range(total):
+        for shot, _ in layers(f, ranges):
+            a, b, _t = patches.get((shot, f), (f, f, 0))
+            need |= {(shot, a), (shot, b)}
+    gaps = sorted(k for k in need if not os.path.exists(os.path.join(args.frames_dir, str(k[0]), "%05d.png" % k[1])))
+    if gaps:
+        sys.exit(f"{len(gaps)} missing frames (shot, frame), first: {gaps[:12]}")
+
     h, w = png(shots[0]["id"], shots[0]["a"]).shape[:2]
     ffmpeg = subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error",
@@ -108,13 +118,20 @@ def main():
         "-c:v", "libx264", "-crf", "15", "-r", "30", "-f", "h264", args.out,
     ], stdin=subprocess.PIPE)
 
-    for f in range(total):
-        acc = sum(frame(shot, f) * weight for shot, weight in layers(f, ranges))
-        if f in flash:
-            acc = acc + (255.0 - acc) * flash[f]
-        ffmpeg.stdin.write(np.clip(acc + 0.5, 0, 255).astype(np.uint8).tobytes())
-        if f % PROGRESS_EVERY == 0:
-            print("frame", f, "/", total, flush=True)
+    try:
+        for f in range(total):
+            acc = sum(frame(shot, f) * weight for shot, weight in layers(f, ranges))
+            if f in flash:
+                acc = acc + (255.0 - acc) * flash[f]
+            ffmpeg.stdin.write(np.clip(acc + 0.5, 0, 255).astype(np.uint8).tobytes())
+            if f % PROGRESS_EVERY == 0:
+                print("frame", f, "/", total, flush=True)
+    except BaseException:  # an unreadable PNG, Ctrl+C, ...: stop ffmpeg and delete the partial file
+        ffmpeg.kill()
+        ffmpeg.wait()
+        if os.path.exists(args.out):
+            os.remove(args.out)
+        raise
 
     ffmpeg.stdin.close()
     if ffmpeg.wait() != 0:

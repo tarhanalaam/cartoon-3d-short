@@ -20,6 +20,7 @@ import hashlib
 import os
 import subprocess
 import sys
+import threading
 
 import numpy as np
 
@@ -52,6 +53,10 @@ def scan_video(src, allow):
     """Return (frame count, issues) for a video, streamed frame by frame through ffmpeg."""
     proc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-i", src, "-vf", f"scale={W}:{H},format=gray",
                              "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    # drain stderr on a thread: a corrupt video can fill the pipe and deadlock ffmpeg while we read stdout
+    err_chunks = []
+    drain = threading.Thread(target=lambda: err_chunks.append(proc.stderr.read()), daemon=True)
+    drain.start()
     issues, prev, f = [], None, 0
     while True:
         buf = proc.stdout.read(W * H)
@@ -64,7 +69,8 @@ def scan_video(src, allow):
             if prev is not None and np.array_equal(grey, prev):
                 issues.append(("FROZEN", f, "identical to previous"))
         prev, f = grey, f + 1
-    err = proc.stderr.read().decode(errors="replace").strip()
+    drain.join()
+    err = b"".join(err_chunks).decode(errors="replace").strip()
     if proc.wait() != 0:
         sys.exit(f"SCAN FAILED: ffmpeg could not decode {src}: {err[-400:]}")
     return f, issues

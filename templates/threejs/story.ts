@@ -37,9 +37,10 @@ export const FLASH_AT = 150;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 /** layers to draw at frame f: the base shot, plus the next shot fading in during a crossfade */
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
-  for (const s of SHOTS) {
-    const x = XFADE[s.id];
-    if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];
+  // the outgoing shot is the previous entry in SHOTS (ids need not be consecutive), as in export_page.ts
+  for (let i = 1; i < SHOTS.length; i++) {
+    const s = SHOTS[i], x = XFADE[s.id];
+    if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: SHOTS[i - 1].id, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];
   }
   return [{ id: shotAt(f).id, alpha: 1 }];
 };
@@ -130,7 +131,11 @@ const DOF: Dof[] = [
   { f: 120, cInf: 16, focus: () => [KID_POS[0], 1.0, KID_POS[2]] },                            // CU: background ~16 px
   { f: 172, cInf: 0 },                                                                 // pull-back: sharp
 ];
-export const dofAt = (f: number) => {
+/** the DOF at frame f; with a shot id the table is read inside that shot's frames, so during a crossfade the outgoing
+ *  shot keeps its own DOF and the incoming one starts with its own (focus(f) still gets the real frame) */
+export const dofAt = (f: number, id?: number) => {
+  const s = id === undefined ? undefined : SHOTS.find((x) => x.id === id);
+  if (s) f = Math.min(Math.max(f, s.a), s.b - 1);
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
   const d = DOF[i], p = DOF[Math.max(0, i - 1)];
   const k = d.dur ? Math.min(1, (f - d.f) / d.dur) : 1;
@@ -138,6 +143,6 @@ export const dofAt = (f: number) => {
 };
 /** what the lens focuses on: the DOF table's focus point, else the camera's look point */
 export const focusAt = (id: number, f: number): V3 => {
-  const d = dofAt(f);
+  const d = dofAt(f, id);
   return d.focus ? d.focus(f) : camAt(id, f).look;
 };

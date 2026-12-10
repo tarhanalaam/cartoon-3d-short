@@ -68,6 +68,8 @@ def main():
     ap.add_argument("--to", type=float, default=0.28, help="length a shortened pause keeps (s)")
     ap.add_argument("--db", type=float, default=-40, help="quiet threshold (dBFS)")
     args = ap.parse_args()
+    if args.to >= args.max:  # a cut would run backwards and duplicate audio
+        ap.error(f"--to ({args.to}) must be shorter than --max ({args.max})")
 
     sr, raw = wavfile.read(args.inp)
     x = to_float(raw)

@@ -26,7 +26,7 @@ def _place_mono(buf, x, t):
 
 # ================================================================ creak engine (stick-slip friction)
 def stick_slip(dur, rate, r, jitter=0.12, amp=None, accel_noise=0.0):
-    """impulse train whose instantaneous rate follows `rate` (array or float, Hz); returns (impulses, times)"""
+    """impulse train whose instantaneous rate follows `rate` (array or float, Hz); returns the impulse array (n samples)"""
     n = ns(dur)
     rt = np.full(n, rate, float) if np.isscalar(rate) else np.interp(np.arange(n), np.linspace(0, n - 1, len(rate)), rate)
     x = np.zeros(n)

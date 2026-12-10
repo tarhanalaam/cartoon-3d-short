@@ -169,6 +169,29 @@ export class World {
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   /** pose everything for shot `id` at frame f; returns the camera's look point */
+  /** free the GPU side of everything this world made (geometries, materials, textures, the 4096² shadow map, card
+   *  canvases). Shared module-level geometries and materials are only re-uploaded by the next world that uses them. */
+  dispose() {
+    const seen = new Set<{ dispose(): void }>();
+    const free = (o: unknown) => {
+      const d = o as { dispose?: () => void } | null;
+      if (d && typeof d.dispose === "function" && !seen.has(d as { dispose(): void })) { seen.add(d as { dispose(): void }); d.dispose(); }
+    };
+    this.root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      free(m.geometry);
+      for (const mat of ([] as THREE.Material[]).concat(m.material ?? [])) {
+        for (const v of Object.values(mat)) if (v instanceof THREE.Texture) free(v);
+        const u = (mat as THREE.ShaderMaterial).uniforms;
+        if (u) for (const x of Object.values(u)) if (x?.value instanceof THREE.Texture) free(x.value);
+        free(mat);
+      }
+    });
+    for (const maps of Object.values(this.cloudMaps)) maps.forEach(free);
+    this.sun.shadow.dispose();
+    this.pool.dispose();
+  }
+
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, s = SHOTS.find((x) => x.id === id)!, L = LIGHTS[s.light], K = LOOK[s.light];
     // ---- camera ----
