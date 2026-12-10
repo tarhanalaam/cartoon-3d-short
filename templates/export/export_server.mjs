@@ -43,14 +43,25 @@ const TIMEOUT_MIN = Number(process.env.EXPORT_TIMEOUT_MIN ?? 45);
 const ASSETS = path.join(ROOT, "models/assets");
 const mime = { ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".ttf": "font/ttf", ".json": "application/json" };
 let chrome, failed = false;
+// a path from a request, resolved inside dir; null if it would escape it
+const inside = (dir, name) => {
+  if (!name) return null;
+  const p = path.resolve(dir, name);
+  return p.startsWith(path.resolve(dir) + path.sep) ? p : null;
+};
 const body = (req) => new Promise((res) => { const c = []; req.on("data", (d) => c.push(d)); req.on("end", () => res(Buffer.concat(c))); });
 // POST = data from the page (written to outDir); GET = the page, its bundle and models/assets
 const srv = http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   if (req.method === "POST") {
     const b = await body(req);
-    if (u.pathname === "/tex") fs.writeFileSync(path.join(out, "cards", u.searchParams.get("h") + ".png"), b);
-    else if (u.pathname === "/shot") fs.writeFileSync(path.join(out, "shots", u.searchParams.get("id") + ".json"), b);
+    const save = (dir, name, ext) => {
+      const p = name && inside(path.join(out, dir), name + ext);
+      if (!p) { res.statusCode = 400; res.end(); return false; }
+      fs.writeFileSync(p, b); return true;
+    };
+    if (u.pathname === "/tex") { if (!save("cards", u.searchParams.get("h"), ".png")) return; }
+    else if (u.pathname === "/shot") { if (!save("shots", u.searchParams.get("id"), ".json")) return; }
     else if (u.pathname === "/index") fs.writeFileSync(path.join(out, "shots.json"), b);
     else if (u.pathname === "/log") console.log(b.toString());
     else if (u.pathname === "/done") {
@@ -62,8 +73,10 @@ const srv = http.createServer(async (req, res) => {
   let file = null;
   if (u.pathname === "/") { res.setHeader("content-type", "text/html"); res.end(html); return; }
   if (u.pathname === "/bundle.js") file = path.join(out, "bundle.js");
-  else if (u.pathname.startsWith("/assets/")) file = path.join(ASSETS, decodeURIComponent(u.pathname.slice(8)));
-  if (!file || !fs.existsSync(file)) { res.statusCode = 404; res.end(); return; }
+  else if (u.pathname.startsWith("/assets/")) {
+    try { file = inside(ASSETS, decodeURIComponent(u.pathname.slice(8))); } catch { file = null; }
+  }
+  if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.statusCode = 404; res.end(); return; }
   res.setHeader("content-type", mime[path.extname(file)] ?? "application/octet-stream");
   fs.createReadStream(file).pipe(res);
 });
@@ -74,7 +87,7 @@ const { ensureBrowser } = await import("@remotion/renderer");
 const browser = await ensureBrowser();
 if (!("path" in browser)) { console.error("could not get Remotion's chrome-headless-shell"); process.exit(1); }
 const exe = browser.path;
-srv.listen(0, () => {
+srv.listen(0, "127.0.0.1", () => {
   const port = srv.address().port;
   const prof = path.join(out, "chrome-profile");
   chrome = spawn(exe, [`--user-data-dir=${prof}`, "--no-first-run", "--disable-gpu", "--js-flags=--max-old-space-size=6000",
