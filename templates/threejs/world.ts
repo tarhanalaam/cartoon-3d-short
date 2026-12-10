@@ -168,7 +168,6 @@ export class World {
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
-  /** pose everything for shot `id` at frame f; returns the camera's look point */
   /** free the GPU side of everything this world made (geometries, materials, textures, the 4096² shadow map, card
    *  canvases). Shared module-level geometries and materials are only re-uploaded by the next world that uses them. */
   dispose() {
@@ -192,6 +191,7 @@ export class World {
     this.pool.dispose();
   }
 
+  /** pose everything for shot `id` at frame f; returns the camera's look point */
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, s = SHOTS.find((x) => x.id === id)!, L = LIGHTS[s.light], K = LOOK[s.light];
     // ---- camera ----

@@ -134,7 +134,9 @@ def main():
         raise
 
     ffmpeg.stdin.close()
-    if ffmpeg.wait() != 0:
+    if ffmpeg.wait() != 0:  # never leave a truncated file that looks finished
+        if os.path.exists(args.out):
+            os.remove(args.out)
         sys.exit("ffmpeg failed")
     print("WROTE", args.out, total, "frames")
 

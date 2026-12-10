@@ -21,8 +21,9 @@ It makes 45-60 s vertical story shorts: flat 2D cartoon characters in a cinemati
 | `models/` | Shared Remotion assets (the Nunito caption font) and the caption overlay; each new world goes here |
 
 ## Requirements
+- Windows 10/11: the scripts are built and tested only there (they expect Windows install paths and `node.exe`).
 - [Blender](https://www.blender.org/) 5.3 (run with `--gpu-backend opengl`), a dedicated GPU recommended (EEVEE takes ~2.6-5 s per 2K frame on a 4 GB laptop GPU, so a 45-60 s short renders in ~1-2.5 h).
-- Node 20+ and `npm install` in this folder (versions are pinned in `package.json`).
+- Node 20.11+ and `npm install` in this folder (versions are pinned in `package.json`).
 - Python 3 with numpy, scipy, Pillow and faster-whisper, plus ffmpeg on the PATH.
 
 ## Install

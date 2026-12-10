@@ -9,7 +9,7 @@
 // 3. Writes what the page posts: <outDir>/shots/<id>.json (frame states), <outDir>/cards/<hash>.png (card images),
 //    <outDir>/shots.json (the index scripts/assemble_film.py reads).
 // Exits 0 on success, 1 on any page error, a Chrome crash or a timeout (EXPORT_TIMEOUT_MIN, default 45), 2 on bad usage.
-// Needs esbuild (installed with Remotion) and Remotion's win64 chrome-headless-shell (path below).
+// Needs esbuild (installed with Remotion) and Remotion's chrome-headless-shell (downloaded on first use).
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -69,9 +69,13 @@ const srv = http.createServer(async (req, res) => {
 });
 // the Chrome profile is scratch: remove it however the export ends (Windows may still lock a file: best effort)
 process.on("exit", () => { try { fs.rmSync(path.join(out, "chrome-profile"), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} });
+// Remotion's chrome-headless-shell for this platform: downloaded into node_modules/.remotion on a fresh install
+const { ensureBrowser } = await import("@remotion/renderer");
+const browser = await ensureBrowser();
+if (!("path" in browser)) { console.error("could not get Remotion's chrome-headless-shell"); process.exit(1); }
+const exe = browser.path;
 srv.listen(0, () => {
   const port = srv.address().port;
-  const exe = path.join(ROOT, "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64/chrome-headless-shell.exe");
   const prof = path.join(out, "chrome-profile");
   chrome = spawn(exe, [`--user-data-dir=${prof}`, "--no-first-run", "--disable-gpu", "--js-flags=--max-old-space-size=6000",
     "--remote-debugging-port=0", `http://127.0.0.1:${port}/${shots ? "?shots=" + shots : ""}`], { stdio: "ignore" });

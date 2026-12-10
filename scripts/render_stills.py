@@ -11,6 +11,7 @@ Only the useful Blender lines are printed (frames, retries, warnings, errors).
 A 0.25-0.35 draft takes under 1 s a frame; 0.5 with 16 samples is look-check quality.
 """
 import argparse
+import os
 import re
 import subprocess
 
@@ -64,10 +65,15 @@ def main():
         if proc.wait() != 0:
             raise SystemExit("export failed")
 
+    failed = []
     for shot, frames in specs:
-        filtered(subprocess.Popen([BLENDER, "-b", "--gpu-backend", "opengl", f"{tmp}/world.blend",
+        code = filtered(subprocess.Popen([BLENDER, "-b", "--gpu-backend", "opengl", f"{tmp}/world.blend",
                                    "-P", f"{world}/bl/render_shot.py", "--",
                                    export, str(shot), out, frames, args.scale, args.samples], **popen))
+        if code != 0:
+            failed.append(shot)
+    if failed:  # a bad set name, frames outside the shot, a traceback: don't report success
+        raise SystemExit(f"Blender failed on shots {failed}")
 
 
 if __name__ == "__main__":

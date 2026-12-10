@@ -31,7 +31,8 @@ video_*/tmp/
 video_*/audio/_cache/
 # Media: voice takes, mixes, stems, the deliverable mp4 (large binaries; script.md,
 # description.md, words.json and the audio code stay tracked)
-video_*/voice/
+video_*/voice/*
+!video_*/voice/words.json
 video_*/**/*.mp4
 video_*/**/*.mov
 video_*/**/*.wav
