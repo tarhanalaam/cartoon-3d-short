@@ -8,7 +8,7 @@
 - The VS Code preview can't play AAC: keep AAC in the deliverable and make an Opus copy in tmp (`ffmpeg -i video_N.mp4 -c:v copy -c:a libopus tmp/video_N_opus.mp4`).
 
 # Workspace
-- **Root:** `SKILL.md`, `README.md`, `LICENSE`, `references/` (private study), `templates/` (`threejs/`, `blender/`, `export/`, `audio/`), `scripts/`, `models/`.
+- **Root:** `SKILL.md`, `README.md`, `LICENSE`, `references/` (study material), `templates/` (`threejs/`, `blender/`, `export/`, `audio/`), `scripts/`, `models/`.
 - **models/:** `captions/Captions.tsx` + `assets/fonts/Nunito.ttf` (Remotion publicDir = `models/assets`). Every old world was deleted; older notes that name their files are history.
 - **Remotion entry:** `scripts/remotion/index.ts` → `scripts/remotion/Root.tsx` (empty: register each video's compositions there).
 - **Per video:** `script.md` (facts + sources, script, voice settings, progress log), `voice/`, `audio/`, `video_N.mp4`, `description.md`, `tmp/`.
