@@ -21,7 +21,7 @@ It makes 45-60 s vertical story shorts: flat 2D cartoon characters in a cinemati
 | `models/` | Shared Remotion assets (the Nunito caption font) and the caption overlay; each new world goes here |
 
 ## Requirements
-- [Blender](https://www.blender.org/) 5.3 (run with `--gpu-backend opengl`), an NVIDIA GPU recommended (EEVEE takes ~3-5 s per 2K frame on an RTX 3050 Ti).
+- [Blender](https://www.blender.org/) 5.3 (run with `--gpu-backend opengl`), a dedicated GPU recommended (EEVEE takes ~2.6-5 s per 2K frame on a 4 GB laptop GPU, so a 45-60 s short renders in ~1-2.5 h).
 - Node 20+ and `npm install` in this folder (versions are pinned in `package.json`).
 - Python 3 with numpy, scipy, Pillow and faster-whisper, plus ffmpeg on the PATH.
 
@@ -32,7 +32,7 @@ It makes 45-60 s vertical story shorts: flat 2D cartoon characters in a cinemati
 ## How it runs
 Claude follows `SKILL.md`:
 1. Topic and facts, then the script and the voice; the word timings come from the voice.
-2. The story, cameras and characters in three.js, checked on quick stills.
+2. The story, cameras and characters in three.js, with timing and framing checked on quick Blender draft stills.
 3. The world built in Blender and the story exported to it, then look stills checked side by side against your reference.
 4. The final Blender frames, assembled with the captions and the sound mix into a 1440x2560 mp4.
 
@@ -40,7 +40,7 @@ Each video lives in its own `video_N/` folder, with every temp file in `video_N/
 
 ## Notes
 - Story, characters, voice and every asset should be your own. Use references for the look, never the content.
-- `references/` (private style-study material) is not part of the skill: never publish or ship it. Build your own from videos you are allowed to study. Leave `video_N/` folders and your own `models/` worlds out of anything you publish, too.
+- `references/` holds style-study material: frames, contact sheets and measurements of reference shorts, plus the study tools in `references/study/tools/`. Build your own from videos you are allowed to study. In `video_N/` folders, git ignores the temp files, voice takes and media (see `.gitignore`).
 
 ## License
-Code and docs: MIT (see `LICENSE`). The Nunito font in `models/assets/fonts/` is under the SIL Open Font License (`OFL-Nunito.txt`). Reference material is not included and not covered by either.
+Code and docs: MIT (see `LICENSE`). The Nunito font in `models/assets/fonts/` is under the SIL Open Font License (`OFL-Nunito.txt`). Reference videos, frames and transcripts in `references/` belong to their creators and are covered by neither licence.

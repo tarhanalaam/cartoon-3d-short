@@ -51,7 +51,7 @@ Every frame is made on this PC, with no AI video generator. The rules come from 
 1. **Topic.** One surprising true story with a visible physical cause and effect, plus an everyday analogy that explains it. It must allow fast motion, push-ins and physical gags, appeal widely and give a paradox title. Push back on weak topics before any research and offer stronger ones (weak topics flop); build one only if the user insists. Facts with sources go at the top of `video_N/script.md`.
 2. **Plan mode** for a new short: facts, script, shot list (per shot: camera move, expression swaps, callout, gag, light), world, cast, props, sound events, time estimate. Build only after approval (wait for "GO" if asked); once the script is approved, just do it. Re-renders and small fixes skip plan mode.
 3. **Script:** the Story formula, ~2.6 words/s, 45-60 s (120-150 words), in `script.md` as ONE paste-ready code block (no channel names) plus the voice settings.
-4. **Voice:** ElevenLabs Eleven v3, stability Natural 0.5, similarity 0.75, style 0, speaker boost on, speed 1.2. Audio tags (`[chuckles] [sighs] [laughs] [deadpan]`) work only in v3/v4 (`[gasps]` isn't official). The user drops the take in `video_N/voice/`: convert to `voice.wav` (48 kHz) → `py scripts/trim_pauses.py` (pauses ~0.28 s, longer only for a deadpan beat) → `py scripts/word_times.py voice.wav script.md words.json` → hand-fix around tags and pauses. If the take runs long, fit the picture to it: no new takes (they cost credits).
+4. **Voice:** ElevenLabs Eleven v3, stability Natural 0.5, similarity 0.75, style 0, speaker boost on, speed 1.2. Audio tags (`[chuckles] [sighs] [laughs] [deadpan]`) work only in v3/v4 (`[gasps]` isn't official). The user drops the take in `video_N/voice/`: convert to `voice.wav` (48 kHz) → `python scripts/trim_pauses.py` (pauses ~0.28 s, longer only for a deadpan beat) → `python scripts/word_times.py voice.wav script.md words.json` → hand-fix around tags and pauses. If the take runs long, fit the picture to it: no new takes (they cost credits).
 5. **Story (three.js):** start from the newest world in `models/`, else `templates/threejs/`:
    - `story.ts`: `SHOTS` (frames, light, set, rig), `XFADE`, `FLASH_AT`, camera keys with `glide` moves, push-ins and kicks (`camAt`), the DOF table (`dofAt`), story positions; timed to words.json;
    - `toon.ts`: cast drawing (`Pen`, `bodyFront` / `bodySide` on a 600x1000 canvas, outfits, expressions, fx sprites);
@@ -68,24 +68,24 @@ Every frame is made on this PC, with no AI video generator. The rules come from 
    - **Small repeated things** (stones, coins, leaves, grass, rivets): geometry-nodes instances with per-instance colour, scale and tilt.
    - **Walkable surfaces:** `["walkable"] = True` (`heightfield()` sets it); build_world bakes them into `ground.json`.
 7. **Export:** `node models/<world>/export/export_server.mjs models/<world>/exportable.ts video_N/tmp/export [shots]` from the root; re-run after any story change. `bl/frame_state.py` applies one frame's state; world-specific motion goes in `world.register_hooks()`, reading `fr["extra"]`.
-8. **Look stills:** `blender -b --gpu-backend opengl video_N/tmp/world.blend -P models/<world>/bl/render_shot.py -- video_N/tmp/export <shot> video_N/tmp/stills <f1,f2> 0.5 16`, or export + render in one go with `py scripts/render_stills.py video_N <world> <shot>:<f1,f2> --scale 0.5 --samples 16`. Make `contact_sheet.py` sheets and `compare_sheet.py` side-by-sides against the reference, run the one Opus max check (scores + numbered fix list with frames), then fix.
-9. **Final frames:** `render_shot.py -- video_N/tmp/export <shot> video_N/tmp/frames all 1.0 32` per shot, with crossfade margins → `frames/<shot>/<f:05d>.png`; existing PNGs are skipped, so it resumes. Drive it with `py scripts/render_shots.py video_N <world> --max-min 9`. ~2.6 s/frame at 2K (1,778 frames ≈ 80 min): say so before starting.
-10. **Sound** (`templates/audio/`): lock picture timing first; re-run after any timing change. timeline.py reads the export index (`tmp/export/shots.json`: re-export after story changes) plus the story's event times. Lock the score's beat grid to rhythmic on-screen action, beats = film length for the loop. Copy all of `templates/audio/` to `video_N/audio/`, run `py video_N/audio/mix.py` (→ mix.wav, stems, cues.md); `NO_VOICE=1` (PowerShell `$env:NO_VOICE=1`) gives a picture-only mix. Gunfire = crack + blast + body + the action's clack, plus outdoor echoes (the user kept this version).
+8. **Look stills:** `blender -b --gpu-backend opengl video_N/tmp/world.blend -P models/<world>/bl/render_shot.py -- video_N/tmp/export <shot> video_N/tmp/stills <f1,f2> 0.5 16`, or export + render in one go with `python scripts/render_stills.py video_N <world> <shot>:<f1,f2> --scale 0.5 --samples 16`. Make `contact_sheet.py` sheets and `compare_sheet.py` side-by-sides against the reference, run the one Opus max check (scores + numbered fix list with frames), then fix.
+9. **Final frames:** `render_shot.py -- video_N/tmp/export <shot> video_N/tmp/frames all 1.0 32` per shot, with crossfade margins → `frames/<shot>/<f:05d>.png`; existing PNGs are skipped, so it resumes. Drive it with `python scripts/render_shots.py video_N <world> --max-min 9`. ~2.6-5 s/frame at 2K (a 45-60 s short is 1,350-1,800 frames ≈ 1-2.5 h): say so before starting.
+10. **Sound** (`templates/audio/`): lock picture timing first; re-run after any timing change. timeline.py reads the export index (`tmp/export/shots.json`: re-export after story changes) plus the story's event times. Lock the score's beat grid to rhythmic on-screen action, beats = film length for the loop. Copy all of `templates/audio/` to `video_N/audio/`, run `python video_N/audio/mix.py` (→ mix.wav, stems, cues.md); the environment variable `NO_VOICE=1` gives a picture-only mix. Gunfire = crack + blast + body + the action's clack, plus outdoor echoes.
 11. **Assemble + verify:**
-    - `py scripts/assemble_film.py video_N/tmp/export video_N/tmp/frames video_N/tmp/all.h264 [--patch shot:f=a,b,t]`: crossfades in one h264 encode (crf 15); `--patch` dissolves across a bad frame.
+    - `python scripts/assemble_film.py video_N/tmp/export video_N/tmp/frames video_N/tmp/all.h264 [--patch shot:f=a,b,t]`: crossfades in one h264 encode (crf 15); `--patch` dissolves across a bad frame.
     - Composite captions and mux mix.wav ("Captions and final encode").
-    - `py scripts/scan_frames.py video_N/tmp/frames` (blank + stale PNGs), then `py scripts/scan_frames.py video_N/video_N.mp4 --expect TOTAL [--allow flash frames]` (blank = luma std < 6 on 36x64 gray, frozen, byte-identical stale).
+    - `python scripts/scan_frames.py video_N/tmp/frames` (blank + stale PNGs), then `python scripts/scan_frames.py video_N/video_N.mp4 --expect TOTAL [--allow flash frames]` (blank = luma std < 6 on 36x64 gray, frozen, byte-identical stale).
     - `ffprobe -count_frames` = TOTAL; sync on event frames; full-res crops of the FINAL.
-12. **Deliver** `video_N/video_N.mp4` + `video_N/description.md` (no channel name), nothing else; keep a caption-free copy in `tmp/video_N_clean.mp4`. Add the new learnings to this file.
+12. **Deliver** `video_N/video_N.mp4` + `video_N/description.md` (no channel name): these two are the upload, nothing else goes to YouTube. Keep a caption-free copy in `tmp/video_N_clean.mp4`. Add the video's new timeless learnings to SKILL.md (the rule where it belongs), and its project notes (topic, date, results) to the project's notes file.
 
 ## Captions and final encode
 - **Style:** one word at a time, lowercase, no punctuation, white Nunito Black with a thick black outline and drop shadow, centred at 76 % height, ~1/4 of the frame wide. Each word pops in (spring 0.55 → 1, small rise) on its words.json onset and clears 0.4 s after its end in pauses. If a word covers a face, nudge `y`.
 - **Composition:** register a `<Video>Captions` composition (`models/captions/Captions.tsx`) at 1440x2560 (ProRes needs integer sizes) with the video's words.json in `scripts/remotion/Root.tsx`. Render (~5 min): `npx remotion render scripts/remotion/index.ts <Comp> video_N/tmp/captions.mov --codec prores --prores-profile 4444 --image-format png --pixel-format yuva444p10le --concurrency 4`.
 - **Final encode:** `ffmpeg -r 30 -i tmp/all.h264 -i tmp/captions.mov -i audio/mix.wav -filter_complex "[0:v][1:v]overlay=0:0:format=auto,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[v]" -map "[v]" -map 2:a:0 -c:v libx264 -crf 15 -r 30 -c:a aac -b:a 320k -movflags +faststart video_N/video_N.mp4`. The input h264 is already BT.709 (untagged BT.601 shifted reds in players). Caption fixes never need a 3D re-render.
 
-## Blender render values (RTX 3050 Ti 4 GB)
+## Blender render values
 <!-- Starting values that worked: tune per world, but start here. -->
-- **EEVEE** (`'BLENDER_EEVEE'`): samples 32 final / 16 stills; ray tracing on (screen space, resolution scale 2); fast GI in global-illumination mode; shadow rays 2, steps 8, jitter; clamp indirect 10; `shadow_pool_size '512'` (the 4 GB card's limit).
+- **EEVEE** (`'BLENDER_EEVEE'`): samples 32 final / 16 stills; ray tracing on (screen space, resolution scale 2); fast GI in global-illumination mode; shadow rays 2, steps 8, jitter; clamp indirect 10; `shadow_pool_size '512'` (fits a 4 GB GPU; raise it on cards with more memory).
 - **Colour:** view transform **Khronos PBR Neutral**, exposure 0 (AgX, even Punchy, washes out the saturated look).
 - **Camera:** sensor fit VERTICAL, height 24, lens = 12 / tan(fov/2), clip 0.1-4000 (constant). DOF: cInf is the blur RADIUS (lensblur.ts meaning), so c = 2·cInf·24/1920; s = max(focus·1000, 1.5·f); f-stop = max(0.35, f²/(c·(s−f))); off below cInf 0.2 (c = cInf blurred half as much as the animatic).
 - **Sun rig per set:** angle 1.2°, energy 3.6-6, warm; a low raking key skimming the main surfaces; world strength 0.55-0.75 for lighting while the camera sees the sky at 1 (Light Path → Is Camera Ray).
@@ -111,21 +111,23 @@ Every frame is made on this PC, with no AI video generator. The rules come from 
 ## Engine gotchas (all real failures)
 **Blender**
 - **Use `--gpu-backend opengl`.** Vulkan lost the device (VK_ERROR_DEVICE_LOST: "Shadow buffer full", stale/black frames, crashes); OpenGL compiles shaders once (~60 s), then runs clean. Never run Chrome/Remotion or a second Blender during a render. `render_shots.py` restarts a crashed Blender and resumes; run it in the foreground in `--max-min 9` chunks (say how many chunks and minutes up front): background jobs die when the session closes.
-- **Setup:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe -b <file> -P <script> -- <args>`. Its Python lacks Pillow: `"...\Blender 5.3\5.3\python\bin\python.exe" -m pip install --target models/<world>/bl/_pylib Pillow`, then add that path to sys.path. Force the RTX: `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`, value = the blender.exe path, data `GpuPreference=2;`.
-- **Cycles** takes 60-80 s/frame and OptiX crashes the driver: use EEVEE.
+- **Setup:** `blender -b <file> -P <script> -- <args>` (the scripts find Blender through `BLENDER` in `scripts/common.py`). Blender's bundled Python lacks Pillow: install it with that Python's pip into `models/<world>/bl/_pylib` (`-m pip install --target ... Pillow`), then add that path to sys.path.
+- **Render on the dedicated GPU.** EEVEE renders on the GPU, so speed depends on it: make sure the OS runs Blender and Remotion's chrome-headless-shell on the dedicated GPU, not an integrated one (Windows: Settings → Display → Graphics → High performance for each .exe; redo it after reinstalling or moving them).
+- **Cycles** is ~20× slower (60-80 s/frame): use EEVEE.
 - **Random dropped frames:** "shadow buffer full" or a shader compile gives pure-black or stale frames, even with only the sun; the same state re-renders clean. `render_shot.py` re-renders blank or stale frames up to 3 times (prints RETRY / STILL BLANK). Still scan everything.
 - **Too many shadowed lights** give black or stale frames with no error: keep a small light budget per set and hide other sets' lights (hall lamps once lit the desert).
 - **5.3 API:** `use_gtao` is gone (fast GI does AO), so is Musgrave (use Noise). `scene.ray_cast` misses parts of meshes: use `object.ray_cast` in local space.
 - Check camera paths against geometry (a push into a car put the lens inside the wall). Flipped UVs mirror sign text: read every sign in the stills.
 
 **three.js / Remotion**
-- Use Remotion's chrome-headless-shell, never installed Chrome. If its download holds only ABOUT + LICENSE, `Expand-Archive` it into `node_modules/.remotion/chrome-headless-shell/win64/` by hand. Force the RTX with the same registry key on `chrome-headless-shell.exe`.
-- Renders dying with "Target closed": ask about blocker apps (Cold Turkey).
-- Windows: never put `name.ts` next to `Name.tsx` (case-insensitive). Scratch `.ts` files outside src break tsc.
+- Use Remotion's chrome-headless-shell, never installed Chrome (on the dedicated GPU, see above).
+- Renders dying with "Target closed": ask whether a website or app blocker is running.
+- Never put `name.ts` next to `Name.tsx`: Windows and macOS file names are case-insensitive. Scratch `.ts` files outside src break tsc.
 - **Disk:** every Remotion bundle copies `public/` into TEMP and never deletes it (60+ GB once). Point TEMP/TMP at the video's tmp folder and delete old bundles when done.
 
 **General**
 - Film grain OFF: the reference has none, it quadrupled the file size and turns to mush on YouTube.
+- Commands here use `python`; on Windows, where often only the launcher is installed, use `py`.
 - Paths in JS strings use forward slashes (`\r` becomes a carriage return).
 - Sub-agents may not be able to write files: ask for a ≤150-word final message and save it yourself.
 
@@ -146,7 +148,7 @@ Every frame is made on this PC, with no AI video generator. The rules come from 
 <!-- Density is what holds viewers. -->
 - **The camera always moves** (the reference moves several times more per frame than a calm camera):
   - moving in ~65 % of frames, a new framing every 1.5-3 s, never still > 0.4 s: holds creep at 0.15-0.35 %/f; pushes of 1-2 %/f on punch words; no hand-held float;
-  - moves are symmetric ease-in-out glides (smootherstep, ~10 f in + ~10 f out, ~23 f total; glides 10-20 f), peaking ~30 px/f at 1440, rarely > 50. Peak = 1.875 × distance / duration: stretch the glide until it fits. Too big to glide → **cut**, never a fast un-blurred move;
+  - moves are symmetric ease-in-out glides (smootherstep, ~10 f easing in + ~10 f easing out: ~20 f typical, 10-24 f range), peaking ~30 px/f at 1440, rarely > 50. Peak = 1.875 × distance / duration: stretch the glide until it fits. Too big to glide → **cut**, never a fast un-blurred move;
   - orbits, tracking, low hero angles, tilt-ups, POV over the shoulder, crane down from an aerial, top-down overheads, tracking along rows; rolls of 4-5° glided over ≥ 18 f;
   - whip pans rare (~1 per 2 min): 90-190 px/f over 7-25 f, always with strong directional motion blur;
   - impact kicks: ~6 px offset, roll ±0.23°, gone in 6-8 f; the push stops on the hit;
@@ -161,7 +163,7 @@ Every frame is made on this PC, with no AI video generator. The rules come from 
   - transitions are continuous camera moves: ~5 f dissolves during moves, push-into-object, match cuts, follow an object (ball, stream, bullet) to the next subject, fly through a window or porthole, or a blurred whip; a 6-8 f dissolve when changing place; 4 f flashes as accents. Hard cuts are rare (the reference used exactly one);
   - cut AFTER the action it shows; no silent holds or slow silent crossfades; one held suspense scene is fine before the twist;
   - each scene gets its own bold colour (olive and brown blend together);
-  - a change every ~0.8 s holds ~89 % average view duration.
+  - a change every ~0.8 s holds ~89 % average view duration. A "change" is any new visual event (a cut, the start of a camera move, an expression swap, a gag or a callout); a new framing (a cut or a finished move) comes less often, every 1.5-3 s.
 - **Depth:**
   - three layers (blurred foreground prop, sharp character, lit focal point);
   - DOF on ~1/3 of shots (CU/MS beats, inserts, foreground-framed shots); establishing and most full shots stay sharp, backgrounds readable behind close-ups;
@@ -245,4 +247,4 @@ Every frame is made on this PC, with no AI video generator. The rules come from 
 1. Measure the reference with numbers (motion, depth, light, colour, textures, characters) into the video's tmp study, with `references/study/tools/` (each has `-h`): `frame_sheets.py` (frames + sheets), `detail_sheet.py` (zoomed crops), `frame_strip.py` (one moment), `scene_changes.py` (shot lengths: use this, not the hard-cut count, for dissolve-heavy shorts), `video_metrics.py` (motion, cuts, colour), `transcribe.py` (word-timed transcript); or `scripts/study_reference.py` for transcript + camera motion + dissolves + labelled sheets in one run.
 2. Side-by-side sheets (reference | ours, same framing) for every fix round.
 3. If agents help, each gets owned files in its own copy; merge owned files only: cam = shots*.ts, world = bl sets + look.py, mat = bl materials.py, char = figure.ts / pen.ts.
-4. One fresh Opus max verifier: scores per area + a numbered fix list with frames, mapped to owners.
+4. The video's single Opus max look check (see Rules), run fresh: scores per area + a numbered fix list with frames, mapped to owners.

@@ -10,8 +10,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent  # the project root (scripts/ lives directly under it)
-BLENDER = r"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
-NODE_DIR = r"C:/Program Files/nodejs"
+# default install folders on Windows; the env vars BLENDER and NODE_DIR override them
+BLENDER = os.environ.get("BLENDER", r"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe")
+NODE_DIR = os.environ.get("NODE_DIR", r"C:/Program Files/nodejs")
 FPS = 30  # every short is 30 fps
 SR = 16000  # Whisper's sample rate
 
