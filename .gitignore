@@ -1,0 +1,65 @@
+# ---------- Node / Remotion ----------
+node_modules/
+out/
+build/
+dist/
+.remotion/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+# Pillow installed for Blender's own Python (SKILL.md "Engine gotchas")
+models/*/bl/_pylib/
+
+# ---------- Blender ----------
+*.blend1
+*.blend2
+*.blend@
+
+# ---------- Per-video working files ----------
+# Temp (Remotion bundles, .blend, frames, export, stills, logs): deletable when the video is done
+video_*/tmp/
+# Sound caches
+video_*/audio/_cache/
+# Media: voice takes, mixes, stems, the deliverable mp4 (large binaries; script.md,
+# description.md, words.json and the audio code stay tracked)
+video_*/voice/
+video_*/**/*.mp4
+video_*/**/*.mov
+video_*/**/*.wav
+video_*/**/*.mp3
+video_*/**/*.m4a
+video_*/**/*.opus
+video_*/**/*.h264
+
+# ---------- Secrets ----------
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+.claude/settings.local.json
+
+# ---------- Logs ----------
+*.log
+
+# ---------- OS / editors ----------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
