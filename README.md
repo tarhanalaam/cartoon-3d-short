@@ -34,7 +34,8 @@ It makes 45-60 s vertical story shorts: flat 2D cartoon characters in a cinemati
 
 ## Install
 1. Copy this folder to `~/.claude/skills/cartoon-3d-short/` (clone it there, or download the ZIP) and run `npm install` in it.
-2. In Claude Code, say: *"Use the cartoon short skill and make a short about …"*.
+2. Run `npx remotion browser ensure` to download Remotion's headless browser. It prints the browser's path: if your PC has two GPUs, set that `.exe` and Blender's to the dedicated GPU (on Windows: Settings → Display → Graphics → High performance). Redo this after every Remotion upgrade, because the path changes.
+3. In Claude Code, say: *"Use the cartoon short skill and make a short about …"*.
 
 ## How it runs
 Claude follows `SKILL.md`:
