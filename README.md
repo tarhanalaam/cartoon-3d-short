@@ -6,6 +6,10 @@ The free Claude skill from the video **"How to Make Viral Animated Shorts Using 
 
 It makes 45-60 s vertical story shorts: flat 2D cartoon characters in a cinematically lit 3D world painted in flat colours with ink outlines, with fast cameras, voice narration, one-word captions, synthesized sound effects and an original score. Everything is made on your own PC, with no AI video generator and no downloaded assets.
 
+**Example output:** [watch a short made with this skill](https://www.youtube.com/shorts/7xS87iActkU)
+
+[![A short made with this skill](https://img.youtube.com/vi/7xS87iActkU/hqdefault.jpg)](https://www.youtube.com/shorts/7xS87iActkU)
+
 **Hybrid engine:**
 - **three.js + Remotion** drive the story: timing, cameras, characters, card drawing, quick animatic stills and a per-frame state export.
 - **Blender (EEVEE)** builds the detailed procedural world and renders the final frames.
