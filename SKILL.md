@@ -5,12 +5,11 @@ description: Make a 45-60 s vertical cartoon story short: flat 2D bean-head char
 
 # Cartoon 3D story short (three.js story + Blender world)
 
-Every frame is made on this PC, with no AI video generator. The rules come from YouTube Studio feedback and the private reference studies in `references/`.
+Every frame is made on this PC, with no AI video generator. The rules come from YouTube Studio feedback and the reference studies in `references/`.
 
 ## Rules (always)
 <!-- Non-negotiables. Every other section assumes these. -->
 - **Ours only.** Story, characters, voice and every asset are ours: no textures, models or sounds from free sites (Poly Haven, Kenney, any CC0 site). Fonts (Nunito) are the one exception. *Why:* scanned textures barely helped; the user expects parts built for the video.
-- **References** (`references/`: frames/, sheets/, study/) are private study material: never publish them, copy their scripts, characters or shots, or name their channel.
 - **Content:** English. Real facts and jokes, checked in several sources; disputed facts stay out. The voice keeps one steady tone.
 - **Save** after every step.
 - **Look:** flat 2D character cards with drawn outlines, in a world painted in flat colours + ink outlines (never realistic PBR), built with the toon kit.
