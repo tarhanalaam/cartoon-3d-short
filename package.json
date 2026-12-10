@@ -1,0 +1,32 @@
+{
+  "name": "youtube-shorts",
+  "private": true,
+  "description": "Node side of the cartoon-3d-short skill (SKILL.md): Remotion + three.js for the story, animatic stills, the Blender export and the caption overlay. Reusable world code lives in models/, templates in templates/, each video in video_N/.",
+  "license": "MIT",
+  "scripts": {
+    "studio": "remotion studio scripts/remotion/index.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.1.2",
+    "@react-three/postprocessing": "3.0.4",
+    "@remotion/bundler": "4.0.290",
+    "@remotion/cli": "4.0.290",
+    "@remotion/renderer": "4.0.290",
+    "@remotion/three": "4.0.290",
+    "postprocessing": "6.37.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.290",
+    "three": "0.175.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.2",
+    "@types/three": "0.175.0",
+    "esbuild": "0.25.0",
+    "typescript": "5.8.3"
+  },
+  "allowScripts": {
+    "esbuild@0.25.0": true
+  }
+}

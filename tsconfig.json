@@ -1,0 +1,20 @@
+// TypeScript settings for every .ts/.tsx in the project: the Remotion entry, the per-world story code in models/ and
+// the templates. Type checking only: Remotion's bundler (webpack) and the exporter's esbuild compile the code, so tsc
+// never emits. Run it with `npm run typecheck`.
+{
+  "compilerOptions": {
+    "target": "ES2022",              // modern Chrome (Remotion's headless shell) and Node 20+
+    "module": "ESNext",
+    "moduleResolution": "Bundler",   // resolve like webpack / esbuild do (package "exports", no file extensions)
+    "jsx": "react-jsx",              // React 17+ JSX transform: no `import React` needed for JSX
+    "strict": true,
+    "skipLibCheck": true,            // don't type-check node_modules' .d.ts files (slow, and not ours to fix)
+    "noEmit": true,                  // the bundlers build; tsc only checks
+    "esModuleInterop": true,
+    "lib": ["DOM", "ES2022"],        // story code draws on canvases and runs in the browser
+    "resolveJsonModule": true        // worlds import ground.json directly
+  },
+  "include": ["scripts/remotion", "models", "templates"],
+  // the sandbox example imports ../../../templates/...: that path only resolves once it is copied to video_N/tmp/sandbox/
+  "exclude": ["node_modules", "templates/sandbox_index_example.tsx", "video_*"]
+}

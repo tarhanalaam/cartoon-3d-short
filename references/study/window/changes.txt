@@ -1,0 +1,8 @@
+﻿scene changes 10 in 45.1s -> mean shot 4.10s, median 2.60s, longest 10.30s
+times: 2.3 4.8 10.6 14.0 16.6 24.3 25.8 27.1 37.4 43.7
+motion-blurred frames (whips/fast moves): 0 = 0.0%
+     0-  10s: 2 changes
+    10-  20s: 3 changes
+    20-  30s: 3 changes
+    30-  40s: 1 changes
+    40-  45s: 1 changes

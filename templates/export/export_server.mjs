@@ -1,0 +1,78 @@
+// Export a world's three.js story as per-frame scene state for Blender.
+//
+// usage (from the project root): node models/<world>/export/export_server.mjs models/<world>/exportable.ts video_N/tmp/export [shots]
+//   shots: optional comma-separated ids, e.g. 1,2,3 (default all)
+//
+// 1. Bundles export_page.ts with esbuild ("@world" = your entry, "remotion" = a tiny staticFile shim).
+// 2. Serves it plus models/assets on a free local port and opens it in Remotion's chrome-headless-shell
+//    (no WebGL needed: the page only walks the scene graph and draws Canvas2D cards).
+// 3. Writes what the page posts: <outDir>/shots/<id>.json (frame states), <outDir>/cards/<hash>.png (card images),
+//    <outDir>/shots.json (the index scripts/assemble_film.py reads).
+// Exits 0 on success, 1 on any page error, a Chrome crash or a timeout (EXPORT_TIMEOUT_MIN, default 45), 2 on bad usage.
+// Needs esbuild (installed with Remotion) and Remotion's win64 chrome-headless-shell (path below).
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { build } from "esbuild";
+
+const HERE = import.meta.dirname;
+const ROOT = path.resolve(process.cwd());
+const entry = path.resolve(process.argv[2] ?? "");
+const out = path.resolve(process.argv[3] ?? "");
+const shots = process.argv[4] ?? "";
+if (!fs.existsSync(entry) || !process.argv[3]) { console.error("usage: export_server.mjs <world entry .ts> <outDir> [shots]"); process.exit(2); }
+fs.mkdirSync(path.join(out, "shots"), { recursive: true });
+fs.mkdirSync(path.join(out, "cards"), { recursive: true });
+
+const shim = path.join(out, "remotion-shim.js");
+fs.writeFileSync(shim, "export const staticFile = (p) => '/assets/' + p;\n");
+await build({
+  entryPoints: [path.join(HERE, "export_page.ts")], bundle: true, format: "esm", outfile: path.join(out, "bundle.js"),
+  alias: { remotion: shim, "@world": entry }, nodePaths: [path.join(ROOT, "node_modules")], logLevel: "warning", target: "es2022",
+});
+// The error hooks load BEFORE the bundle, so a world that throws at import time still reports instead of hanging.
+const html = `<!doctype html><meta charset="utf-8"><body><script>
+const fail = (m) => fetch("/done", { method: "POST", body: "fail " + m });
+addEventListener("error", (e) => fail(e.message + " @ " + e.filename + ":" + e.lineno));
+addEventListener("unhandledrejection", (e) => fail(String(e.reason && (e.reason.stack || e.reason))));
+</script><script type="module" src="/bundle.js"></script>`;
+const TIMEOUT_MIN = Number(process.env.EXPORT_TIMEOUT_MIN ?? 45);
+const ASSETS = path.join(ROOT, "models/assets");
+const mime = { ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".ttf": "font/ttf", ".json": "application/json" };
+let chrome, failed = false;
+const body = (req) => new Promise((res) => { const c = []; req.on("data", (d) => c.push(d)); req.on("end", () => res(Buffer.concat(c))); });
+// POST = data from the page (written to outDir); GET = the page, its bundle and models/assets
+const srv = http.createServer(async (req, res) => {
+  const u = new URL(req.url, "http://x");
+  if (req.method === "POST") {
+    const b = await body(req);
+    if (u.pathname === "/tex") fs.writeFileSync(path.join(out, "cards", u.searchParams.get("h") + ".png"), b);
+    else if (u.pathname === "/shot") fs.writeFileSync(path.join(out, "shots", u.searchParams.get("id") + ".json"), b);
+    else if (u.pathname === "/index") fs.writeFileSync(path.join(out, "shots.json"), b);
+    else if (u.pathname === "/log") console.log(b.toString());
+    else if (u.pathname === "/done") {
+      failed = b.toString() !== "ok"; console.log("DONE", b.toString()); res.end("ok");
+      chrome?.removeAllListeners("exit"); chrome?.kill(); srv.close(); setTimeout(() => process.exit(failed ? 1 : 0), 200); return;
+    }
+    res.end("ok"); return;
+  }
+  let file = null;
+  if (u.pathname === "/") { res.setHeader("content-type", "text/html"); res.end(html); return; }
+  if (u.pathname === "/bundle.js") file = path.join(out, "bundle.js");
+  else if (u.pathname.startsWith("/assets/")) file = path.join(ASSETS, decodeURIComponent(u.pathname.slice(8)));
+  if (!file || !fs.existsSync(file)) { res.statusCode = 404; res.end(); return; }
+  res.setHeader("content-type", mime[path.extname(file)] ?? "application/octet-stream");
+  fs.createReadStream(file).pipe(res);
+});
+srv.listen(0, () => {
+  const port = srv.address().port;
+  const exe = path.join(ROOT, "node_modules/.remotion/chrome-headless-shell/win64/chrome-headless-shell-win64/chrome-headless-shell.exe");
+  const prof = path.join(out, "chrome-profile");
+  chrome = spawn(exe, [`--user-data-dir=${prof}`, "--no-first-run", "--disable-gpu", "--js-flags=--max-old-space-size=6000",
+    "--remote-debugging-port=0", `http://127.0.0.1:${port}/${shots ? "?shots=" + shots : ""}`], { stdio: "ignore" });
+  chrome.on("exit", (code) => { console.error(`chrome exited (code ${code}) before the export finished`); process.exit(1); });
+  chrome.on("error", (e) => { console.error("chrome failed to start:", e.message); process.exit(1); });
+  setTimeout(() => { console.error(`export timed out after ${TIMEOUT_MIN} min (EXPORT_TIMEOUT_MIN)`); chrome?.kill(); process.exit(1); }, TIMEOUT_MIN * 60000).unref();
+  console.log("exporting on port", port);
+});
