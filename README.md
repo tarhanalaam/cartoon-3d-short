@@ -2,6 +2,8 @@
 
 The free Claude skill from the video **"How to Make Viral Animated Shorts Using Claude (Full Workflow)"**.
 
+**Used by YouTubers with MILLIONS OF VIEWS.**
+
 It makes 45-60 s vertical story shorts: flat 2D cartoon characters in a cinematically lit 3D world painted in flat colours with ink outlines, with fast cameras, voice narration, one-word captions, synthesized sound effects and an original score. Everything is made on your own PC, with no AI video generator and no downloaded assets.
 
 **Hybrid engine:**
