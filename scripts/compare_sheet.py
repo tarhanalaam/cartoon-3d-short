@@ -5,6 +5,7 @@ usage: python scripts/compare_sheet.py out.jpg --ours a.jpg b.jpg ... --ref r1.j
 Either row may be left out. Images in a row sit 8 px apart; the rows sit 16 px apart.
 """
 import argparse
+import os
 
 from PIL import Image
 
@@ -40,6 +41,7 @@ def main():
     for row in rows:
         sheet.paste(row, (0, y))
         y += row.height + GAP_Y
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)  # a fresh video has no sheets folder yet
     sheet.save(args.out, quality=88)
     print(args.out, sheet.size)
 
