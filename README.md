@@ -15,6 +15,21 @@ It makes 45-60 s vertical story shorts: flat 2D cartoon characters in a cinemati
 - **Blender (EEVEE)** builds the detailed procedural world and renders the final frames.
 - **Remotion** renders the transparent caption overlay; Python + ffmpeg make the sound and assemble the film.
 
+## Quick start
+1. Install the [requirements](#requirements), then follow [Install](#install): clone this repo into your Claude skills folder and run `npm install`.
+2. Open Claude Code in the folder and say: *"Use the cartoon short skill and make a short about …"*. Or ask it to suggest topics.
+3. Give it a reference short for the look. See [the tip below](#tip-give-a-reference-for-every-video).
+4. Claude checks the facts and writes `video_N/script.md` with the script and the voice settings. Record the voice with any text-to-speech tool or your own voice, save it as an mp3, and tell Claude where it is.
+5. Claude builds the world, checks draft stills, renders the final frames (~1-2.5 h), then adds the sound and captions.
+6. Your short is `video_N/video_N.mp4`, and `video_N/description.md` has the text for the upload.
+
+## Tip: give a reference for every video
+The skill's quality bar is a reference short that you choose. Give Claude one for each video: a short in the style you want, saved as a local mp4 that you're allowed to study. Pick one whose setting and mood are close to the new story, such as a night city, a sunny street or an interior. Then say what to match, for example: *"Match the lighting and camera moves of this reference: path/to/ref.mp4"*.
+
+Claude measures the reference into `video_N/tmp/` with `scripts/study_reference.py`: camera motion, dissolves, shot lengths, colour and labelled frame sheets. It then judges its look stills side by side with the reference before the final render. Without a reference, it can only check against the general rules in `SKILL.md`.
+
+Use references for the look only: the story, characters and assets stay your own. The study output stays private in `tmp/`, which git ignores.
+
 ## What's inside
 | Path | What it is |
 |---|---|
