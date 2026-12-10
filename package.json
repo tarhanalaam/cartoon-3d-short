@@ -10,23 +10,23 @@
   "dependencies": {
     "@react-three/fiber": "9.1.2",
     "@react-three/postprocessing": "3.0.4",
-    "@remotion/bundler": "4.0.290",
-    "@remotion/cli": "4.0.290",
-    "@remotion/renderer": "4.0.290",
-    "@remotion/three": "4.0.290",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "@remotion/three": "4.0.549",
     "postprocessing": "6.37.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "remotion": "4.0.290",
+    "remotion": "4.0.549",
     "three": "0.175.0"
   },
   "devDependencies": {
     "@types/react": "19.1.2",
     "@types/three": "0.175.0",
-    "esbuild": "0.25.0",
+    "esbuild": "0.28.1",
     "typescript": "5.8.3"
   },
   "allowScripts": {
-    "esbuild@0.25.0": true
+    "esbuild@0.28.1": true
   }
 }
